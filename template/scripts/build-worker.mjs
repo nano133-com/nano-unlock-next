@@ -5,7 +5,7 @@
 // as the root of everything: with this folder's package-lock.json in place it would not find Next.js. So there
 // the lock file, which only a lone copy uses, steps aside while the adapter runs, and comes back after it.
 
-import { existsSync, renameSync } from "node:fs";
+import { existsSync, renameSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -16,7 +16,9 @@ const aside = `${lock}.aside`;
 const putBack = () => {
   if (existsSync(aside)) renameSync(aside, lock);
 };
-putBack(); // a build that was killed before it could do so
+// A build that was killed leaves the file aside. If Git or npm has made the lock file again since then, that one is newer.
+if (existsSync(lock)) rmSync(aside, { force: true });
+else putBack();
 
 // A stop (Ctrl-C) ends the adapter; this script still lives to put the file back.
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => {});

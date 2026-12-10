@@ -1,0 +1,12 @@
+node_modules
+.next
+.open-next
+.wrangler
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+cloudflare-env.d.ts
+# Your settings. Never commit them: UNLOCK_SECRET signs the readers' passes.
+.env*
+.dev.vars*
+!.env.example
