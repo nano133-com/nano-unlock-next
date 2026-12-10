@@ -61,7 +61,8 @@ npm run deploy                            # builds with OpenNext and deploys the
 What is different on Cloudflare Workers:
 
 - **Use `@nano133/unlock` 0.1.1 or newer.** Version 0.1.0 cannot check a payment on Workers.
-- **Next.js 16.3.8.** The template pins it: the OpenNext adapter (1.20.10) does not yet run Next.js 16.4.0.
+- **Next.js 16.4.6 and the OpenNext adapter 1.20.19.** The template pins both: each adapter release runs only
+  certain versions of Next.js, so [move them together](#move-nextjs-and-the-adapter-together).
 - **The default node counts your Worker by its Cloudflare zone** (your domain, or your account's
   `workers.dev` name): about 120 calls a minute for one zone, and 1,200 a minute for all Workers of all
   sites together. A paying reader costs about 24 calls a minute, so one zone serves about 5 readers who pay
@@ -206,6 +207,7 @@ Limits to know:
 npm install
 npm test          # the payment check, the checkout and the pass, against a mock node on this machine
 npm run test:workers   # the same route code on the Cloudflare Workers runtime, on this machine (no account)
+npm run test:template  # a new copy of template/ installs and builds, as the Deploy buttons do it (no account)
 npm run typecheck
 npm run dev       # the blog on http://localhost:3000 (it shows the setup page until .env.local is filled in)
 ```
@@ -213,6 +215,32 @@ npm run dev       # the blog on http://localhost:3000 (it shows the setup page u
 The tests make their addresses at run time and talk only to a mock node on `127.0.0.1`. Never put an address
 in a file of this repository, and never show a pay step that runs on a mock node: a reader could send real
 money to an address that nobody holds.
+
+### Move Next.js and the adapter together
+
+The Deploy buttons copy `template/` alone, with its own `package-lock.json`. The template pins exact versions
+because each release of `@opennextjs/cloudflare` accepts only certain versions of Next.js: with `^1` there, a new
+adapter once refused the pinned Next.js, and every new copy stopped at `npm install` (`ERESOLVE`). An install at
+this repository's root did not show it: the root has its own lock file.
+
+1. Find the pair. Take an adapter release, and a Next.js in its range with no open advisory:
+
+   ```sh
+   npm view @opennextjs/cloudflare@<version> peerDependencies
+   ```
+
+2. Write both exact versions in `template/package.json` (and `wrangler`, if the adapter's range asks for it), and
+   the same Next.js in `packages/unlock/package.json` (`devDependencies`). `@nano133/unlock` keeps its `^`, so that
+   the root still links the local package; a copy gets the version in the lock file.
+3. Make both lock files again. The first command is for a copy, and must not see the workspace:
+
+   ```sh
+   (cd template && npm install --package-lock-only --workspaces=false)
+   npm install
+   ```
+
+4. Prove it: `npm run test:template`, then `npm audit --omit=dev --workspaces=false` in `template/`.
+5. Write the new versions in "What is different on Cloudflare Workers" above, and commit both lock files.
 
 ## Licence
 
