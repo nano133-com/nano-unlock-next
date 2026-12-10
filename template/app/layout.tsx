@@ -6,7 +6,7 @@ import { SITE } from "@/content/posts";
 import { Setup } from "./Setup";
 import "./globals.css";
 
-export const metadata: Metadata = { title: { default: SITE.name, template: `%s · ${SITE.name}` }, description: SITE.tagline };
+export const metadata: Metadata = { title: { default: SITE.name, template: `%s · ${SITE.name}` }, description: SITE.tagline, icons: "/icon.svg" };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
